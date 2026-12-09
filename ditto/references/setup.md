@@ -69,7 +69,7 @@ heyditto login <paste-key>
 heyditto status --output json
 ```
 
-Expected (pretty-printed JSON):
+Example (pretty-printed JSON; the live tool list varies by enabled features and grants):
 
 ```json
 {
