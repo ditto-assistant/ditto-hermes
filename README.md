@@ -65,7 +65,7 @@ Same CLI binary (`@heyditto/cli`), same backend MCP, two skill bundles tailored 
 
 ## Status
 
-- [x] `@heyditto/cli` published on npm (1.2.x current skill target, Trusted Publisher via [`ditto-cli`](https://github.com/ditto-assistant/ditto-cli))
+- [x] `@heyditto/cli` published on npm (3.64.x+ current skill target, Trusted Publisher via [`ditto-cli`](https://github.com/ditto-assistant/ditto-cli))
 - [x] Skill bundle finalized — `ditto/SKILL.md` matches the canonical [Hermes mcporter skill](https://github.com/NousResearch/hermes-agent/blob/main/optional-skills/mcp/mcporter/SKILL.md) shape
 - [ ] `https://app.heyditto.ai/connect/hermes` live (frontend)
 - [ ] Repo flipped public so `hermes skills tap add` works
@@ -86,7 +86,7 @@ Three options, pick one (or all):
 
 ## Related
 
-- [`ditto-cli`](https://github.com/ditto-assistant/ditto-cli) — `@heyditto/cli` source. Where `heyditto save`, `heyditto login`, etc. are implemented (also exposed under the `ditto` alias bin).
+- [`ditto-cli`](https://github.com/ditto-assistant/ditto-cli) — `@heyditto/cli` source. Where `heyditto save`, `heyditto spaces create`, `heyditto login`, etc. are implemented.
 - [`ditto-mcp`](https://github.com/ditto-assistant/ditto-mcp) — sibling stdio MCP bridge (`@heyditto/mcp`) with browser-OAuth, for Claude Desktop / Cursor.
 - [`ditto-clawhub`](https://github.com/ditto-assistant/ditto-clawhub) — sibling skill bundle for OpenClaw / ClawHub.
 - [Hermes Agent](https://hermes-agent.nousresearch.com) ([repo](https://github.com/NousResearch/hermes-agent)) — the agent.

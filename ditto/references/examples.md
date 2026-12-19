@@ -2,7 +2,7 @@
 
 Concrete patterns the agent should follow when invoking Ditto from Hermes.
 
-> All examples invoke `heyditto` (the npm-installed binary from `@heyditto/cli` 1.1.3+). It's identical to `ditto` but never collides with Apple's `/usr/bin/ditto` on macOS.
+> All examples invoke `heyditto` (from `@heyditto/cli` 3.64.0+). On macOS, `/usr/bin/ditto` is Apple's separate file-copy utility, so always use `heyditto`.
 
 ## Pattern 1 — recall: "what did I say about X"
 
@@ -66,7 +66,23 @@ heyditto publish <pairId> --title "<optional title>" --privacy-mode scan_and_blo
 heyditto unpublish --share-id <shareId> --output json
 ```
 
-## Pattern 6 — graph traversal
+## Pattern 6 — create and work inside a dedicated Space
+
+```bash
+# 1. create a standalone Space (or pass --parent <alias> for a sub-space)
+heyditto spaces create "Trial Prep" --description "Isolated case memory" --output json
+
+# 2. list readable Spaces and their aliases
+heyditto spaces available --output json
+
+# 3. save and search memories scoped to that Space
+heyditto save "Key fact for this case." --space <alias> --source hermes --output json
+heyditto search "key fact" --space <alias> --output json
+```
+
+Always relay the `url` returned by `heyditto spaces create` to the user so they can open the Space in Ditto.
+
+## Pattern 7 — graph traversal
 
 ```bash
 # 1. find seed memory
@@ -76,7 +92,7 @@ heyditto search "X" --output json
 heyditto network <pairId from step 1> --limit 30 --output json
 ```
 
-## Pattern 7 — first-run, no key configured
+## Pattern 8 — first-run, no key configured
 
 If `heyditto status --output json` reports `"apiKey": { "present": false, ... }` or any command exits with `error: no Ditto API key configured`:
 
@@ -101,25 +117,29 @@ If `heyditto status --output json` reports `"apiKey": { "present": false, ... }`
 
 | Command | Required | Optional |
 |---|---|---|
-| `heyditto save <content>` | content | `--source <s>`, `--source-context <c>` |
-| `heyditto search <q>...` | one or more queries | `--include-public`, `--filter-username <u>` |
-| `heyditto fetch <id>...` | one or more pair/share ids | `--memory-format full\|outline\|blocks` |
-| `heyditto list` | — | `--username <u>`, `--limit <n>`, `--offset <n>`, `--source <s>` |
-| `heyditto update <id>` | memory id plus content or edits | `--content`, `--content-file`, `--edits-json`, `--edits-file`, `--base-revision`, `--title` |
+| `heyditto save <content>` | content | `--source <s>`, `--source-context <c>`, `--space <alias>` |
+| `heyditto search <q>...` | one or more queries | `--include-public`, `--filter-username <u>`, `--space <alias>` |
+| `heyditto fetch <id>...` | one or more pair/share ids | `--memory-format full\|outline\|blocks`, `--space <alias>` |
+| `heyditto list` | — | `--username <u>`, `--limit <n>`, `--offset <n>`, `--source <s>`, `--space <alias>` |
+| `heyditto update <id>` | memory id plus content or edits | `--content`, `--content-file`, `--edits-json`, `--edits-file`, `--base-revision`, `--title`, `--space <alias>` |
 | `heyditto publish <id>` | memory id | `--title <t>`, `--privacy-mode <mode>` |
 | `heyditto unpublish` | one id | `--memory-id <id>`, `--share-id <id>` |
-| `heyditto subjects <q>` | query | `--top-k <n>` (default 10, max 100) |
-| `heyditto memories <id>...` | one or more subject ids | `--query <q>` |
-| `heyditto network <id>` | pair id | `--limit <n>` (default 20, max 50) |
+| `heyditto spaces create <name...>` | space name | `--description <text>`, `--parent <alias>`, `--app <appId>` |
+| `heyditto spaces available` | — | lists readable Spaces and their aliases |
+| `heyditto subjects <q>` | query | `--top-k <n>` (default 10, max 100), `--space <alias>` |
+| `heyditto memories <id>...` | one or more subject ids | `--query <q>`, `--space <alias>` |
+| `heyditto network <id>` | pair id | `--limit <n>` (default 20, max 50), `--space <alias>` |
 
 All commands accept `--output text|markdown|json|raw`. **Always pass `--output json`** from Hermes — the agent gets structured data instead of human-formatted text.
 
 ## When something fails
 
-- **`heyditto: command not found` or `Unknown option '--output'`** → `@heyditto/cli` is missing or older than 1.1.3. `npm install -g @heyditto/cli@latest`.
-- **`Unknown option '--memory-format'` or `Unknown command: update/publish`** → `@heyditto/cli` is older than 1.2.0. `npm install -g @heyditto/cli@latest`.
-- **`ditto: unrecognized option '--output'` or Apple's `Usage:` line** → only seen if you typed `ditto` instead of `heyditto` and hit `/usr/bin/ditto` on macOS. Switch back to `heyditto` (no collision); see [`setup.md`](setup.md) step 1 to also fix PATH.
-- **`error: no Ditto API key configured`** → see Pattern 7. Prefer `heyditto init --agent --agent-caller hermes --json`.
+- **`heyditto: command not found`** → `@heyditto/cli` is missing. Run `npm install -g @heyditto/cli@latest`.
+- **`Unknown command: spaces` or `Unknown option '--space'`** → `@heyditto/cli` is older than 3.64.0. Run `npm install -g @heyditto/cli@latest`.
+- **`only a first-party user key can create a space`** → the key is scoped to one Space or external app; sign in with an account key (`heyditto login`) or claimed agent account (`heyditto init`).
+- **`Unknown option '--memory-format'` or `Unknown command: update/publish`** → `@heyditto/cli` is outdated. `npm install -g @heyditto/cli@latest`.
+- **`ditto: unrecognized option '--output'` or Apple's `Usage:` line** → you typed `ditto` on macOS and hit `/usr/bin/ditto`. Always use `heyditto`.
+- **`error: no Ditto API key configured`** → see Pattern 8. Prefer `heyditto init --agent --agent-caller hermes --json`.
 - **Connection failed** → run `heyditto status --output json`; rotate via `heyditto logout && heyditto login <new-key>`.
 - **Empty results** → no matching memories. Suggest `heyditto save` if the fact is worth keeping.
 - **Anything else** → support@heyditto.ai

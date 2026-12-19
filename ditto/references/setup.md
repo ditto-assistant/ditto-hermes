@@ -6,28 +6,14 @@ After `hermes skills install ditto-assistant/ditto-hermes/ditto`:
 
 ```bash
 npm install -g @heyditto/cli@latest
-heyditto --version    # 1.2.0 or newer
+heyditto --version    # 3.64.0 or newer
 ```
 
-Hermes installs Node.js as part of its own installer, so npm should already be on PATH. If `npm` isn't found, install Node 20+ first.
+Hermes installs Node.js as part of its own installer, so npm should already be on PATH. If `npm` isn't found, install Node 22+ first.
 
-**Why `heyditto` and not `ditto`:** the npm package ships two interchangeable binaries — `heyditto` and `ditto`. This skill standardizes on **`heyditto`** because on macOS Apple ships `/usr/bin/ditto` (a file-copy utility) which can shadow the npm CLI on default PATHs. `heyditto` has no such collision and works identically on every platform.
+**Why `heyditto` and not `ditto`:** on macOS Apple ships `/usr/bin/ditto` (a file-copy utility). `@heyditto/cli` installs the `heyditto` binary so there is no collision on any platform.
 
-**Why 1.2.0+:** this skill uses current MCP fetch formats and memory update/publish commands. Earlier 1.1.x builds still support `--output` and the `heyditto` alias but do not expose the newer memory-management surface.
-
-> If `heyditto --version` reports `heyditto: command not found`, the CLI is either missing or older than 1.1.3 — run the install line again. If you still want to use `ditto` (e.g. on Linux or once your PATH is sorted), `ditto` is the same binary.
-
-### Optional: also wire up `ditto` cleanly on macOS
-
-If you'd rather type `ditto` and have it Just Work, check what your shell resolves first:
-
-```bash
-type -a ditto
-# /usr/bin/ditto             ← Apple's tool (file-copy utility)
-# /opt/homebrew/bin/ditto    ← @heyditto/cli (you want this one to win)
-```
-
-If Apple's binary appears first, reorder `PATH` so the npm global bin precedes `/usr/bin` (e.g. in `~/.zshrc`), or call `/opt/homebrew/bin/ditto …` explicitly. None of this is necessary if you stick to `heyditto`.
+**Why 3.64.0+:** this skill uses `heyditto spaces create` / `heyditto spaces available`, `--space <alias>` across memory commands, current MCP fetch formats, and memory update/publish commands.
 
 ## 2. API key
 
@@ -74,14 +60,15 @@ Expected (pretty-printed JSON):
 ```json
 {
   "package": "@heyditto/cli",
-  "version": "1.2.0",
+  "version": "3.64.0",
   "endpoint": "https://api.heyditto.ai/mcp",
   "apiKey": { "present": true, "source": "env" },
   "tools": [
+    "create_space",
     "fetch_memories",
     "get_memory_network",
     "list_memories",
-    "list_my_memories",
+    "list_spaces",
     "publish_memory",
     "save_memory",
     "search_memories",
@@ -102,9 +89,9 @@ heyditto subjects "test" --top-k 1 --output json
 
 Should return JSON like `{"results":[…],"metadata":{…}}` from the user's account.
 
-> If you see `heyditto: command not found`, `Unknown option '--memory-format'`, `Unknown command: update`, or `Unknown command: publish`, the npm CLI is missing or older than the current skill expects — run `npm install -g @heyditto/cli@latest`.
+> If you see `heyditto: command not found`, `Unknown command: spaces`, `Unknown option '--space'`, or `Unknown command: update/publish`, the npm CLI is missing or older than the current skill expects — run `npm install -g @heyditto/cli@latest`.
 >
-> If you're typing `ditto` instead of `heyditto` and see `ditto: unrecognized option '--output'` or Apple's `Usage: ditto [ <options> ] src …`, you're hitting `/usr/bin/ditto` — switch to `heyditto`, or fix PATH (see step 1).
+> If you're typing `ditto` instead of `heyditto` and see `ditto: unrecognized option '--output'` or Apple's `Usage: ditto [ <options> ] src …`, you're hitting `/usr/bin/ditto` — use `heyditto`.
 
 ## You're done
 
@@ -114,10 +101,10 @@ Hermes will now use Ditto memory automatically when the conversation calls for i
 
 | Symptom | Fix |
 |---|---|
-| `heyditto: command not found` | `npm install -g @heyditto/cli@latest`; reopen shell to pick up the new bin. (`heyditto` ships in 1.1.3+.) |
-| `Unknown option '--memory-format'` or `Unknown command: update/publish` | Installed `@heyditto/cli` is older than 1.2.0. `npm install -g @heyditto/cli@latest`. |
-| `Unknown option '--output'` from the npm CLI | Installed `@heyditto/cli` is older than 1.1.3. `npm install -g @heyditto/cli@latest`. |
-| `ditto: unrecognized option '--output'` *or* `Usage: ditto [ <options> ] src [ ... src ] dst` | You typed `ditto` and hit Apple's `/usr/bin/ditto`. Use `heyditto` (no collision) or fix PATH — see step 1. |
+| `heyditto: command not found` | `npm install -g @heyditto/cli@latest`; reopen shell to pick up the new bin. |
+| `Unknown command: spaces` or `Unknown option '--space'` | Installed `@heyditto/cli` is older than 3.64.0. `npm install -g @heyditto/cli@latest`. |
+| `Unknown option '--memory-format'` or `Unknown command: update/publish` | Installed `@heyditto/cli` is outdated. `npm install -g @heyditto/cli@latest`. |
+| `ditto: unrecognized option '--output'` *or* `Usage: ditto [ <options> ] src [ ... src ] dst` | You typed `ditto` and hit Apple's `/usr/bin/ditto`. Use `heyditto`. |
 | `error: no Ditto API key configured` | `heyditto init --agent --agent-caller hermes --json` for no-human setup, or `hermes skills config ditto` / `heyditto login <key>` for an existing human key. |
 | `heyditto status` shows `source: env` but you wanted `config` | The env var overrides. `unset DITTO_API_KEY` (and remove from `~/.zshrc` etc.) or rely on Hermes' env-var injection. |
 | Connection failures | `heyditto status --output json` to verify endpoint and tool list; rotate key with `heyditto logout && heyditto login <new>`. |
